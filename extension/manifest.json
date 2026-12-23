@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Photos Backup Helper",
+  "version": "1.0.0",
+  "description": "Sends your Google sign-in to the Photos Backup app on this PC when you click it.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqYyvrvLllm8mTZlQDI8F7aid/JX6c0PaGu2KQvotXLF+K+7yApy4vWwM6G4d39tNiY+0JieUxGAwnNTKMsWCHPMDadArDRJ3CGvkTpGD/NdhfkFwCEmSZ8igkOpifQEVHg0Puf8dijaEVrl46ZLWRmXaCNu5qdM6DWSIBYAQAv/9Kv60UofeYGqXJa7fZd9krDDmQqfZ+a4m8m1uxmJx8EijnIGOSJg64H+sjkCTbeCDs4FO0KX0BN9mkqxCWM+0oCVrA0apphyQ51X7/610+pEjknqm4Ojh6vPSJn2xZUeCilE032xPTYCo0w+ao1MK5rwaOSu9Rj5dPhXPYftzDQIDAQAB",
+  "permissions": [
+    "cookies"
+  ],
+  "host_permissions": [
+    "https://accounts.google.com/*",
+    "http://127.0.0.1/*"
+  ],
+  "icons": {
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Send sign-in to Photos Backup"
+  }
+}

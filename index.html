@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop stop-color=%27%237ddcff%27/%3E%3Cstop offset=%27.45%27 stop-color=%27%230a84ff%27/%3E%3Cstop offset=%271%27 stop-color=%27%235e5ce6%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%27512%27 height=%27512%27 rx=%27118%27 fill=%27url%28%23g%29%27/%3E%3Crect x=%27112%27 y=%27132%27 width=%27288%27 height=%27248%27 rx=%2748%27 fill=%27%23fff%27/%3E%3Cpath d=%27M140 338l74-88 58 64 34-36 66 60%27 fill=%27none%27 stroke=%27%232a7df5%27 stroke-width=%2730%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3Ccircle cx=%27314%27 cy=%27204%27 r=%2727%27 fill=%27%232a7df5%27/%3E%3C/svg%3E">
+<title>Photos Backup</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --card: #1c1c1e; --up: #2c2c2e; --press: #3a3a3c; --line: #38383a; --ink: #fff; --dim: #98989f;
+  --blue: #0a84ff; --fill: #0071e3; --green: #30d158; --indigo: #5e5ce6; --orange: #ff9f0a; --red: #ff453a; --teal: #40c8e0; --purple: #bf5af2; --gray: #8e8e93 }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums }
+body { display: flex; min-height: 100vh }
+aside { flex: none; width: 248px; height: 100vh; position: sticky; top: 0; display: flex; flex-direction: column; padding: 20px 12px 16px; background: #141415; border-right: 1px solid #262628; overflow: auto }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 17px; padding: 0 8px 20px }
+.brand svg { width: 32px; height: 32px }
+nav { display: grid; gap: 4px }
+nav button { justify-content: flex-start; gap: 12px; padding: 0 12px; border-radius: 10px; background: none; font-weight: 400 }
+nav button[aria-current] { background: var(--fill); font-weight: 600 }
+@media (hover: hover) { nav button[aria-current]:hover:enabled { background: var(--fill) } }
+aside footer { margin-top: auto; padding-top: 20px }
+aside .cell { padding: 10px 8px; align-items: flex-start; gap: 12px; min-height: 0 }
+aside .cell::after { display: none }
+aside .link { display: flex }
+#about { padding: 8px 8px 0; font-size: 13px } #about .foot { margin: 0 } #about span { display: block } #about .go { width: 100%; margin-top: 10px }
+.welcome #about { padding-left: 16px }
+main { flex: 1; min-width: 0; max-width: 1200px; padding: 28px 32px 32px }
+header { display: flex; align-items: center; gap: 24px; min-height: 76px }
+header > div:first-child { flex: 1; min-width: 0 }
+header svg { display: none; width: 88px; height: 88px; border-radius: 21px; box-shadow: 0 0 56px 6px #0a84ff59 }
+.empty header svg, .welcome header svg { display: block; margin-bottom: 24px }
+.two { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 0 24px; align-items: start }
+#clearView .two { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) }
+#where { max-width: 640px }
+.empty main, .welcome main { align-self: center; padding: 40px 56px }
+.empty header { display: block } .empty #tools { margin-top: 24px }
+.welcome main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); column-gap: 56px; align-items: center; margin: 0 auto }
+.welcome header { grid-row: 1 / span 9 } .welcome main > :not(header) { grid-column: 2 }
+h1 { font: 700 34px/1.15 "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; letter-spacing: -.01em; margin: 0; text-wrap: balance }
+h2 { font-size: 12px; font-weight: 400; text-transform: uppercase; color: var(--dim); margin: 28px 16px 7px }
+p { margin: 0; text-wrap: pretty }
+b { font-weight: 600 }
+code { font-family: Consolas, monospace }
+.foot { color: var(--dim); font-size: 12px; margin: 8px 16px 0 }
+.foot + .foot { margin-top: 4px }
+
+#detail { margin: 6px 0 0; color: var(--dim); max-width: 62ch }
+#error { color: var(--red); margin: 12px 0 0 }
+progress { appearance: none; display: block; width: 100%; height: 6px; border: 0; border-radius: 3px; background: var(--up); overflow: hidden; margin: 18px 0 0 }
+progress::-webkit-progress-bar { background: var(--up) }
+progress::-webkit-progress-value { background: var(--blue); border-radius: 3px }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap }
+#tools { flex: none }
+#tools:not(:has(> :not([hidden]))) { display: none }
+
+button { font: inherit; font-weight: 600; min-height: 44px; padding: 0 20px; border-radius: 22px; border: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--up); color: inherit; cursor: pointer; transition: background-color .15s, transform .15s }
+button:active:enabled { background: var(--press) }
+@media (hover: hover) { button:hover:enabled { background: var(--press) } button.go:hover:enabled { background: #0068d1 } button.danger:hover:enabled { background: #c22a21 } }
+button.go { background: var(--fill) }
+button.danger:enabled { background: #d1342b }
+button:disabled { color: var(--dim); cursor: default }
+.link, .link:hover:enabled, .link:active:enabled { background: none; color: #409cff; padding: 0; min-height: 30px; font-weight: 400; font-size: 13px }
+:focus-visible { outline: 3px solid #64d2ff; outline-offset: 2px }
+input[type=text], input[type=password] { font: inherit; height: 44px; min-width: 160px; flex: 1; padding: 0 14px; border-radius: 10px; border: 1px solid #6c6c70; background: var(--up); color: inherit }
+
+.seg { position: relative; z-index: 1; display: flex; padding: 2px; border-radius: 10px; background: var(--card) }
+.seg button { flex: 1; min-height: 40px; padding: 0 10px; border-radius: 8px; background: none; font-weight: 400 }
+.seg button[aria-current], .seg button[aria-pressed=true] { background: #636366; color: #fff; font-weight: 600 }
+.seg button:disabled { color: var(--dim) } .seg button[aria-pressed=true]:disabled { background: #48484a; color: #fff }
+#picks { margin-bottom: 10px }
+
+/* grouped rows with a coloured icon tile, as in iOS Settings */
+.card { background: var(--card); border-radius: 12px; list-style: none; margin: 0; padding: 0; overflow: hidden }
+.cell { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; min-height: 60px; padding: 9px 16px 9px 14px; text-align: left; border-radius: 0; background: none; font-weight: 400 }
+.cell:not([hidden]) ~ .cell::after, li + li > .cell::after { content: ""; position: absolute; top: 0; left: 58px; right: 0; height: 1px; background: var(--line) }
+.cell > span { flex: 1; min-width: 0; overflow-wrap: anywhere }
+.cell > .end { flex: none; text-align: right; color: var(--dim) }
+.end b { font-weight: 400; color: var(--ink) }
+.cell small { display: block; font-size: 12px; color: var(--dim) }
+button.cell { padding-right: 38px }
+button.cell > i { position: absolute; right: 19px; width: 8px; height: 8px; border: solid #7c7c80; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg) }
+button.cell:active:enabled { transform: none; background: var(--press) }
+@media (hover: hover) { button.cell:hover:enabled, label.cell:hover { background: var(--up) } }
+label.cell { cursor: pointer }
+
+[data-i]::before { content: ""; flex: none; width: 18px; height: 18px; background: currentColor; mask: var(--i) center / contain no-repeat }
+.cell[data-i]::before, .num { content: ""; flex: none; width: 30px; height: 30px; border-radius: 7px; background: var(--c) var(--i) center / 19px no-repeat; mask: none }
+.num { display: grid; place-items: center; background: var(--fill); font-weight: 600; align-self: flex-start }
+
+.switch { appearance: none; flex: none; width: 48px; height: 29px; margin: 0; border-radius: 15px; background: #39393d; position: relative; cursor: pointer; transition: background-color .2s }
+.switch::before { content: ""; position: absolute; top: 2px; left: 2px; width: 25px; height: 25px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px #0005; transition: transform .2s }
+.switch:checked { background: var(--green) }
+.switch:checked::before { transform: translateX(19px) }
+.switch:disabled { opacity: .5; cursor: default }
+
+#years { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); text-align: center; padding: 18px 8px 14px }
+#years li { position: relative; padding-top: 24px }
+#years li::before { content: ""; position: absolute; top: 6px; left: -50%; width: 100%; height: 4px; background: var(--press) }
+#years li:first-child::before { display: none }
+#years .done::before, #years .now::before { background: var(--blue) }
+#years i { position: absolute; z-index: 1; top: 0; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--card); border: 3px solid var(--gray) }
+#years .part i, #years .done i { border-color: var(--blue) }
+#years .done i { background: var(--blue) }
+#years .now i { background: #fff; border-color: var(--blue); box-shadow: 0 0 0 4px #0a84ff59 }
+#years b, #years span { display: block; font-size: 13px }
+#years span { color: var(--dim); font-size: 12px }
+
+.cell select { font: inherit; height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid #6c6c70; background: var(--up); color: inherit }
+#helper { margin-top: 24px } #helper summary::marker { font-size: 11px } #helper summary { cursor: pointer; padding: 14px 16px; color: #409cff } #helper .cell { min-height: 0 }
+#thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; list-style: none; margin: 0 0 14px; padding: 0 }
+#thumbs li { min-width: 0; font-size: 12px; color: var(--dim) }
+#thumbs span { display: grid; place-items: center; aspect-ratio: 1; margin-bottom: 5px; border-radius: 10px; background: var(--card); overflow: hidden }
+#thumbs img { display: block; width: 100%; height: 100%; object-fit: cover }
+#thumbs span:has(img)::before { display: none } #thumbs small { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+
+.list { max-height: 260px; overflow: auto; padding: 0 16px }
+.list table { width: 100% } .list tr { display: block; padding: 8px 0; border-top: 1px solid var(--line) }
+.list td { display: block; padding: 0; overflow-wrap: anywhere; font-size: 13px }
+.list td + td { color: var(--dim) }
+#look p { padding: 12px 16px 0 } #look summary { cursor: pointer; padding: 12px 16px; color: #409cff }
+.steps p { color: var(--dim); margin: 2px 0 0 } .steps .row, .steps button { margin-top: 12px } .steps form button { margin-top: 0 }
+.steps .cell { padding-top: 14px; padding-bottom: 14px }
+form label:not(.cell) { display: block; margin: 0 16px 8px; color: var(--dim); font-size: 13px }
+#askForm { margin-top: 24px } #askForm .row + .row { margin-top: 14px }
+@media (max-width: 920px) { .two, #clearView .two, .welcome main { grid-template-columns: minmax(0, 1fr) } .welcome main > :not(header) { grid-column: 1 } .welcome header { grid-row: auto } }
+@media (max-width: 700px) { body { display: block } aside { position: static; width: auto; height: auto; border: 0 } nav { grid-template-columns: 1fr 1fr } main, .empty main, .welcome main { padding: 20px } header { flex-wrap: wrap } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+[data-i=photo] { --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Crect x=%273%27 y=%274%27 width=%2718%27 height=%2716%27 rx=%273%27/%3E%3Ccircle cx=%2715.5%27 cy=%279%27 r=%271.4%27/%3E%3Cpath d=%27M4 17l5-5 4 4 2.5-2.5L20 18%27/%3E%3C/svg%3E") }
+[data-i=trash] { --c: var(--orange); --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5%27/%3E%3C/svg%3E") }
+[data-i=download] { --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M12 4v11M7 10.5l5 5 5-5M4 20h16%27/%3E%3C/svg%3E") }
+[data-i=scan] { --c: var(--blue); --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%2711%27 cy=%2711%27 r=%276.5%27/%3E%3Cpath d=%27M16 16l4.5 4.5%27/%3E%3C/svg%3E") }
+[data-i=check] { --c: var(--green); --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 11.5l2.2 2.2 4.3-4.2%27/%3E%3C/svg%3E") }
+[data-i=folder] { --c: var(--orange); --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M3 6h6l2 2.5h10V19H3z%27/%3E%3C/svg%3E") }
+[data-i=pause] { --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M8 5.5v13M16 5.5v13%27 stroke-width=%273.4%27/%3E%3C/svg%3E") }
+[data-i=cloud] { --c: var(--blue); --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M7 18.5h10a4 4 0 0 0 .6-7.950A6 6 0 0 0 6.2 10 4.3 4.3 0 0 0 7 18.5z%27/%3E%3C/svg%3E") }
+[data-i=infinity] { --c: var(--green); --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M7.2 7.6a4.4 4.4 0 1 0 0 8.8c4.4 0 5.2-8.8 9.6-8.8a4.4 4.4 0 1 1 0 8.8c-4.4 0-5.2-8.8-9.6-8.8z%27/%3E%3C/svg%3E") }
+[data-i=people] { --c: var(--indigo); --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%279%27 cy=%278%27 r=%273.2%27/%3E%3Cpath d=%27M3 20a6 6 0 0 1 12 0M16 5a3.2 3.2 0 0 1 0 6.2M18 14.5a6 6 0 0 1 3 5.5%27/%3E%3C/svg%3E") }
+[data-i=help] { --c: var(--gray); --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%279%27/%3E%3Cpath d=%27M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.5M12 16.8v.1%27/%3E%3C/svg%3E") }
+[data-i=warning] { --c: var(--orange); --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M12 4L2.5 20h19zM12 10v4.5M12 17.2v.1%27/%3E%3C/svg%3E") }
+[data-i=drive] { --c: var(--teal); --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Crect x=%273%27 y=%277%27 width=%2718%27 height=%2710%27 rx=%272%27/%3E%3Cpath d=%27M7 12h.1M11 12h6%27/%3E%3C/svg%3E") }
+[data-i=user] { --c: var(--purple); --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%2712%27 cy=%278%27 r=%274%27/%3E%3Cpath d=%27M4 21a8 8 0 0 1 16 0%27/%3E%3C/svg%3E") }
+[data-i=out] { --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M10 4H5v16h5M15 8l4 4-4 4M19 12H9%27/%3E%3C/svg%3E") }
+[data-i=open] { --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M14 4h6v6M20 4l-9 9M18 14v6H4V6h6%27/%3E%3C/svg%3E") }
+[data-i=key] { --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%278%27 cy=%2715.5%27 r=%274%27/%3E%3Cpath d=%27M11 12.5L19 4.5M15.5 8l3 3%27/%3E%3C/svg%3E") }
+[data-i=grid] { --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Crect x=%274%27 y=%274%27 width=%276.5%27 height=%276.5%27 rx=%271%27/%3E%3Crect x=%2713.5%27 y=%274%27 width=%276.5%27 height=%276.5%27 rx=%271%27/%3E%3Crect x=%274%27 y=%2713.5%27 width=%276.5%27 height=%276.5%27 rx=%271%27/%3E%3Crect x=%2713.5%27 y=%2713.5%27 width=%276.5%27 height=%276.5%27 rx=%271%27/%3E%3C/svg%3E") }
+[data-i=close] { --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M6 6l12 12M18 6L6 18%27/%3E%3C/svg%3E") }
+[data-i=clock] { --c: var(--red); --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%279%27/%3E%3Cpath d=%27M12 7v5.5l3.5 2%27/%3E%3C/svg%3E") }
+[data-i=speed] { --c: var(--indigo); --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M4 18a9 9 0 1 1 16 0M12 14l4-5%27/%3E%3C/svg%3E") }
+</style>
+<aside id="side">
+  <b class="brand"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7ddcff"/><stop offset=".45" stop-color="#0a84ff"/><stop offset="1" stop-color="#5e5ce6"/></linearGradient></defs><rect width="512" height="512" rx="118" fill="url(#g)"/><rect x="112" y="132" width="288" height="248" rx="48" fill="#fff"/><path d="M140 338l74-88 58 64 34-36 66 60" fill="none" stroke="#2a7df5" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><circle cx="314" cy="204" r="27" fill="#2a7df5"/></svg>Photos Backup</b>
+  <nav id="nav" aria-label="Main" hidden><button data-i="photo" data-view="backup">Backup</button><button data-i="trash" data-view="clear">Clear Google Photos</button></nav>
+  <footer>
+      <div id="place" class="cell" data-i="drive" hidden><span><span id="folderName"></span><small id="space"></small><button id="change" class="link">Change folder</button></span></div>
+      <div id="account" class="cell" data-i="user" hidden><span><span id="email"></span><button id="signout" class="link">Sign out</button></span></div>
+    <div id="about"><p class="foot"><span id="version"></span> <span id="updateText" role="status"></span></p>
+      <button id="findUpdate" class="link">Check for updates</button><button id="updatePage" class="link" hidden>Open download page</button><button data-i="download" id="update" class="go" hidden>Restart to update</button></div>
+  </footer>
+</aside>
+<main>
+  <header>
+    <div role="status"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7ddcff"/><stop offset=".45" stop-color="#0a84ff"/><stop offset="1" stop-color="#5e5ce6"/></linearGradient></defs><rect width="512" height="512" rx="118" fill="url(#g2)"/><rect x="112" y="132" width="288" height="248" rx="48" fill="#fff"/><path d="M140 338l74-88 58 64 34-36 66 60" fill="none" stroke="#2a7df5" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><circle cx="314" cy="204" r="27" fill="#2a7df5"/></svg><h1 id="title"></h1><p id="detail"></p></div>
+    <div class="row" id="tools"><button data-i="pause" id="pause" class="go" hidden>Pause</button><button data-i="download" id="download" class="go" hidden>Download</button></div>
+  </header>
+  <progress id="bar" aria-label="Progress" hidden></progress>
+  <div role="alert"><p id="error" hidden></p></div>
+
+
+  <section id="signin" hidden>
+    <h2>Sign in</h2>
+    <ol class="card steps">
+      <li><div class="cell"><b class="num">1</b><span><b>Sign in on Google's page</b><p>Sign in and click <b>I agree</b>. The page may keep loading afterwards; that's normal.</p>
+        <button id="google" class="go" data-i="open">Open Google page</button></span></div></li>
+      <li><div class="cell"><b class="num">2</b><span><b>Find the sign-in value</b><p>On that page, press <b>F12</b>. In the panel, open <b>Application</b>, then <b>Cookies</b>, then <b>https://accounts.google.com</b>.</p></span></div></li>
+      <li><div class="cell"><b class="num">3</b><span><b>Paste it here</b><p>Copy the value next to <code>oauth_token</code>. It works once. Never share it with anyone.</p>
+        <form id="cookieForm" class="row"><input type="password" id="cookie" autocomplete="off" aria-label="oauth_token value" placeholder="oauth2_4/..."><button class="go" data-i="key">Sign in</button></form></span></div></li>
+    </ol>
+    <details id="helper" class="card"><summary>Skip steps 2 and 3 with the browser helper</summary>
+      <ol class="steps" style="list-style: none; margin: 0; padding: 0">
+        <li><div class="cell"><b class="num">1</b><span><b>Add it to Edge or Chrome, once</b><p>Open <code>edge://extensions</code> or <code>chrome://extensions</code> and turn on <b>Developer mode</b>. Then drag the <b>Photos Backup Helper</b> folder onto that page.</p>
+          <button id="helperFolder" data-i="folder">Show the folder</button></span></div></li>
+        <li><div class="cell"><b class="num">2</b><span><b>Click it after step 1 above</b><p>Sign in on Google's page in that browser. Then click the extensions icon and choose <b>Photos Backup Helper</b>. This app signs in by itself.</p></span></div></li>
+      </ol></details>
+    <p class="foot">Your password stays in your browser. This app never sees it. The helper only reads Google's sign-in value, only when you click it, and sends it only to this app.</p>
+  </section>
+
+  <section id="where" hidden>
+    <form id="folderForm">
+      <h2><label for="folder" style="all: unset">Backup folder</label></h2>
+      <div class="row"><input type="text" id="folder" placeholder="D:\Google Photos" spellcheck="false"><button data-i="folder" type="button" id="browse">Browse</button></div>
+      <div class="row" style="margin-top: 18px"><button data-i="drive" id="useFolder" class="go">Use folder</button><button data-i="close" type="button" id="keepFolder" hidden>Cancel</button></div>
+    </form>
+  </section>
+
+  <section id="backupView" hidden>
+    <div id="library" hidden>
+      <h2>By year</h2>
+      <ol id="years" class="card" aria-label="Your photos by year" hidden></ol>
+      <div class="two"><div>
+      <h2>Your library</h2>
+      <div class="seg" id="picks"><button data-i="cloud" data-pick="quota">Only what uses my storage</button><button data-i="grid" data-pick="">Everything</button></div>
+      <ul id="groups" class="card" aria-label="Choose what to save"></ul>
+      <p id="scanned" class="foot"></p>
+      </div><div>
+    <h2 id="actionsTitle">Backup</h2>
+    <div class="card" id="actions"><button data-i="scan" id="scan" class="cell"><span id="scanText">Scan library</span><i></i></button><button data-i="check" id="check" class="cell"><span>Check saved files</span><i></i></button><button data-i="folder" id="show" class="cell"><span>Open folder<small id="albums"></small></span><i></i></button><label class="cell" data-i="speed"><span>Speed limit<small>Keeps the internet usable during downloads</small></span><select id="limit"><option value="0">None</option><option value="1">1 MB/s</option><option value="2">2 MB/s</option><option value="5">5 MB/s</option><option value="10">10 MB/s</option><option value="20">20 MB/s</option></select></label></div>
+      <div id="look" hidden><h2>Needs a look</h2><div class="card"><p id="failed" hidden></p><p id="unread" hidden></p>
+        <details id="issues" hidden><summary id="issueCount"></summary><div class="list"><table><tbody></tbody></table></div></details></div></div>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="clearView" hidden><div class="two"><div>
+    <h2>What happens</h2>
+    <ul class="card">
+      <li><div class="cell" data-i="drive"><span>Your drive</span><span class="end">Keeps every one</span></div></li>
+      <li><div class="cell" data-i="trash"><span>Google's trash</span><span class="end">You can restore for 30 days</span></div></li>
+      <li><div class="cell" data-i="clock"><span>After 30 days</span><span class="end">Gone for good</span></div></li>
+    </ul>
+    <p class="foot">They disappear from every phone signed in to this account, and from shared albums.</p><p id="clearSpace" class="foot"></p><p id="clearKept" class="foot"></p>
+    </div><div id="ask"><h2>Before you continue</h2>
+      <div class="card"><div class="cell" data-i="warning"><span><b>Your backup folder may be your only copy</b><small>Copy it to a second drive first.</small></span></div></div>
+      <form id="askForm"><label for="word">Type DELETE to continue</label><div class="row"><input type="text" id="word" autocomplete="off" spellcheck="false"></div>
+      <div class="row"><button data-i="trash" id="confirm" class="danger" disabled></button><button data-i="check" type="button" id="cancel">Keep everything</button></div></form></div></div>
+    <div id="preview" hidden><h2 id="previewTitle"></h2><ul id="thumbs"></ul><button id="more" data-i="photo" hidden>Show more</button></div>
+  </section>
+
+</main>
+<script>
+const $ = id => document.getElementById(id), token = location.hash.slice(1)
+const KINDS = {
+  quota: ['Uses your storage', 'Counts toward your Google plan', 'cloud'],
+  unlimited: ['Unlimited', "Doesn't use your storage", 'infinity'],
+  shared: ['Shared with you', 'From a partner or shared album', 'people'],
+  unknown: ['Unclear', "Google's storage record is missing or contradictory", 'help'],
+}
+const chosen = new Set(Object.keys(KINDS))
+let note = '', last = {}, folderTouched = false, busy = false, view = 'backup', changing = false, seenVersion = '', updating = false, previewKey = ''
+
+const num = n => n.toLocaleString(), few = (n, word) => `${num(n)} ${word}${n === 1 ? '' : 's'}`
+const size = b => b >= 2 ** 40 ? (b / 2 ** 40).toFixed(2) + ' TB' : b >= 2 ** 30 ? (b / 2 ** 30).toFixed(1) + ' GB' : b >= 2 ** 20 || !b ? (b / 2 ** 20).toFixed(1) + ' MB' : Math.ceil(b / 1024) + ' KB'
+const time = s => s > 172800 ? Math.round(s / 86400) + ' days' : s > 5400 ? Math.round(s / 3600) + ' hours' : Math.max(1, Math.round(s / 60)) + ' min'
+const clearable = s => {
+  const t = { count: 0, bytes: 0, quota: 0, kept: 0 }
+  for (const [g, [n, b, all]] of Object.entries(s.clear || {})) if (chosen.has(g)) {
+    t.count += n; t.bytes += b; t.kept += all - n
+    if (g === 'quota') t.quota = b
+  }
+  return t
+}
+const space = c => c.quota ? `Deleting them all frees about ${size(c.quota)} of your Google storage once the trash is emptied.` : "Deleting frees no Google storage, because these items don't use any."
+const put = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text }
+
+async function post(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'X-Token': token }, body: JSON.stringify({ groups: [...chosen], ...body }) })
+  return r.json()
+}
+async function act(body) {
+  if (busy) return {}
+  busy = true
+  try {
+    const r = await post('/act', body)
+    note = r.error || ''
+    await refresh()
+    return r
+  } catch { note = 'The app has closed. Open it again.'; draw(last); return {} } finally { busy = false }
+}
+async function refresh() {
+  try { last = await post('/state', {}); if (updating) { updating = false; note = '' } } catch { note = updating ? '' : 'The app has closed. Open it again.' }
+  draw(last)
+}
+
+// one picture at a time, so the status updates never wait behind them
+async function loadPreview() {
+  const key = previewKey, list = $('thumbs')
+  $('more').disabled = true
+  try {
+    const { items = [] } = await post('/act', { do: 'preview', start: list.children.length })
+    if (key !== previewKey) return
+    const made = items.map(p => {
+      const li = list.appendChild(document.createElement('li')), box = li.appendChild(document.createElement('span'))
+      box.dataset.i = 'photo'; li.title = p.name
+      li.append(Object.assign(document.createElement('small'), { textContent: p.name }), (p.kind === 2 ? 'Video, ' : '') + size(p.size))
+      return [p, box]
+    })
+    $('more').hidden = list.children.length >= +list.dataset.total || !items.length
+    for (const [p, box] of made) {
+      const r = await fetch('/thumb', { method: 'POST', headers: { 'X-Token': token }, body: JSON.stringify({ key: p.key }) })
+      if (key !== previewKey) return
+      if (!r.ok) continue
+      const img = Object.assign(new Image(), { alt: '', src: URL.createObjectURL(await r.blob()) })
+      img.onload = img.onerror = e => { URL.revokeObjectURL(img.src); if (e.type === 'load') box.append(img) }
+    }
+  } catch {} finally { if (key === previewKey) $('more').disabled = false }
+}
+function drawPreview(show, n, s) {
+  $('preview').hidden = !show
+  put('previewTitle', `${num(n)} going to the trash`)
+  const key = show ? JSON.stringify([[...chosen].sort(), n, s.trial, s.scanned]) : ''
+  if (key === previewKey) return
+  previewKey = key
+  $('thumbs').replaceChildren(); $('thumbs').dataset.total = n; $('more').hidden = true
+  if (key) loadPreview()
+}
+
+function drawYears(s) {
+  let years = s.years || []
+  const cut = years.length - 10  // more stops than this don't fit
+  if (cut > 0) {
+    const old = years.slice(0, cut + 1)
+    years = [[old[cut][0], old.reduce((n, y) => n + y[1], 0), old.reduce((n, y) => n + y[2], 0), true], ...years.slice(cut + 1)]
+  }
+  const at = s.phase === 'downloading' && s.taking != null ? new Date(s.taking).getUTCFullYear() : 0
+  const stops = years.map(([y, n, saved, older]) => ({ y, n, saved, older, kind: (older ? at && at <= y : at === y) ? 'now' : saved === n ? 'done' : saved ? 'part' : '' }))
+  $('years').hidden = !stops.length
+  const key = JSON.stringify(stops), list = $('years')
+  if (list.dataset.key === key) return
+  list.dataset.key = key
+  list.replaceChildren(...stops.map(t => {
+    const li = document.createElement('li'), b = document.createElement('b'), n = document.createElement('span')
+    li.className = t.kind; li.title = `${num(t.saved)} of ${num(t.n)} saved`
+    b.textContent = t.older ? 'To ' + t.y : t.y; n.textContent = num(t.n)
+    li.append(document.createElement('i'), b, n)
+    return li
+  }))
+}
+
+function draw(s) {
+  const idle = s.phase === 'idle', ready = s.email && s.folder, picking = s.email && idle && (!s.folder || changing)
+  const groups = { ...s.groups }, any = Object.keys(groups).length > 0, c = clearable(s), n = s.trial ? Math.min(s.trial_size, c.count) : c.count
+  const can = s.verified && c.count && !s.partial, onClear = view === 'clear' && any
+  put('email', s.email || ''); put('folderName', s.folder || '')
+  $('account').hidden = !s.email; $('signout').hidden = !idle
+  $('place').hidden = !ready; $('change').hidden = !idle
+  put('space', s.free == null ? "This drive isn't available right now" : size(s.free) + ' free')
+  $('nav').hidden = !ready || !any
+  for (const b of document.querySelectorAll('[data-view]')) b.dataset.view === (onClear ? 'clear' : 'backup') ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')
+  $('signin').hidden = !!s.email || !idle
+  $('where').hidden = !picking; $('keepFolder').hidden = !s.folder
+  $('backupView').hidden = !ready || picking || onClear
+  $('clearView').hidden = !ready || picking || !onClear
+  $('side').hidden = !s.email
+  // signed out there is no sidebar, but updates must still be reachable
+  const spot = s.email ? document.querySelector('aside footer') : $('signin')
+  if ($('about').parentNode !== spot) spot.append($('about'))
+  const up = s.update || {}
+  if (seenVersion && s.version && s.version !== seenVersion) location.reload()
+  seenVersion ||= s.version
+  put('version', s.version ? 'Version ' + s.version : ''); put('updateText', updating ? 'Restarting to update...' : up.text || '')
+  $('update').hidden = !up.ready || updating; $('updatePage').hidden = !up.page; $('findUpdate').hidden = !!up.ready || !!up.page
+  document.body.className = !s.email ? 'welcome' : any || !idle || picking ? '' : 'empty'
+  if (!folderTouched) $('folder').value = s.folder || ''
+
+  const phases = { scanning: ['Scanning your library', `${num(s.done || 0)} items read. Nothing is downloaded yet.`],
+    downloading: [s.taking != null ? 'Now saving ' + new Date(s.taking).toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'Downloading',
+      `${num(s.done || 0)} of ${num(s.total || 0)} files.` + (s.speed > 0 ? ` ${size(s.need_bytes)} left at ${size(s.speed)}/s, about ${time(s.need_bytes / s.speed)}` : '')],
+    checking: ['Checking every saved file', `${num(s.done || 0)} of ${num(s.total || 0)} files read back from your drive and compared.`],
+    deleting: ["Moving to Google's trash", `${num(s.done || 0)} of ${num(s.total || 0)} items. Each file is checked again first.`] }
+  const [title, detail] = !s.phase ? ['', '']
+    : !idle ? [s.stopping ? 'Stopping...' : phases[s.phase][0], s.message || phases[s.phase][1]]
+    : !s.email ? ['Back up your Google Photos', 'Sign in to start. Nothing is deleted unless you ask for it.']
+    : picking ? ['Where should your photos go?', 'Pick a folder on a drive with enough free space for your whole library.']
+    : onClear ? (can ? [s.trial ? `Try it with ${few(n, 'item')} first` : `${few(n, 'item')} ready to leave Google`, s.message || `${num(c.count)} items (${size(c.bytes)}) were read back from your drive and are intact.`]
+      : [s.verified && !s.partial ? 'Nothing left to clear' : 'Not ready to clear yet', s.partial ? 'Finish the scan first.' : !s.verified ? 'First finish your downloads and pass the check of every saved file.' : s.message || 'Nothing in the ticked groups can be deleted.'])
+    : [!any ? 'Scan your library' : s.partial ? 'Finish the scan' : s.need_files ? `${few(s.need_files, 'file')} to download` : chosen.size === 1 && chosen.has('quota') && !groups.quota ? 'Nothing here uses your storage' : 'Everything you picked is saved',
+       (s.message ? s.message + ' ' : '') + (s.message && !s.need_files ? '' : !any ? "This finds every photo and shows which ones use your storage. It doesn't download anything." : s.partial ? 'Then nothing gets missed.' : s.need_files ? `${size(s.need_bytes)} to download.` : '')]
+  put('title', title); put('detail', detail)
+
+  $('bar').hidden = idle || !s.phase
+  if (s.phase === 'scanning' || !s.total) $('bar').removeAttribute('value')
+  else { $('bar').max = s.total; $('bar').value = s.done }
+  const error = note || s.error || ''
+  $('error').hidden = !error
+  put('error', error)
+  $('pause').hidden = idle || !s.phase
+  $('pause').disabled = !!s.stopping
+
+  drawYears(s)
+  $('download').hidden = $('backupView').hidden || !idle || !any || s.partial || !s.need_files
+  // the scan is the main button until the library is known, then a row like the others
+  const first = !any || s.partial, home = $(first ? 'tools' : 'actions')
+  if ($('scan').parentNode !== home) home.prepend($('scan'))
+  $('scan').className = first ? 'go' : 'cell'
+  $('scan').hidden = !idle || (first && $('backupView').hidden)
+  put('scanText', s.partial && any ? 'Continue scan' : any ? 'Check for new photos' : 'Scan library')
+  $('check').hidden = !idle || !any
+  $('show').hidden = !any
+  $('albums').hidden = !s.albums; put('albums', s.albums ? `Your albums are in ${s.albums}` : '')
+  if (document.activeElement !== $('limit')) $('limit').value = (s.limit || 0) / 2 ** 20
+  $('library').hidden = !any
+  put('scanned', 'Photos Google lists more than once are counted and saved once.' + (s.scanned && !s.partial ? ' Scanned ' + new Date(s.scanned * 1000).toLocaleString() + '.' : ''))
+  // both storage types always show, so an empty one reads as 0 instead of missing
+  if (any) for (const g of ['quota', 'unlimited']) groups[g] ??= { items: 0, bytes: 0, exact: 0, size_only: 0, to_check: 0, failed: 0 }
+  for (const b of document.querySelectorAll('[data-pick]')) {
+    b.disabled = !idle
+    b.setAttribute('aria-pressed', b.dataset.pick ? chosen.size === 1 && chosen.has(b.dataset.pick) : chosen.size === Object.keys(KINDS).length)
+  }
+  let failed = 0
+  for (const [g, [title, help, icon]] of Object.entries(KINDS)) {
+    let row = $('g-' + g)
+    if (!groups[g]) { row?.remove(); continue }
+    if (!row) {
+      row = $('groups').appendChild(document.createElement('li')); row.id = 'g-' + g
+      row.innerHTML = '<label class="cell"><span></span><span class="end"><b></b><small></small></span><input type="checkbox" role="switch" class="switch"></label>'
+      row.firstChild.dataset.i = icon
+      row.querySelector('span').append(title, Object.assign(document.createElement('small'), { textContent: help }))
+      row.querySelector('input').onchange = e => { e.target.checked ? chosen.add(g) : chosen.delete(g); refresh() }
+    }
+    const d = groups[g]
+    failed += d.failed
+    row.querySelector('input').checked = chosen.has(g)
+    row.querySelector('input').disabled = !idle
+    row.querySelector('.end b').textContent = `${few(d.items, 'item')}, ${size(d.bytes)}`
+    row.querySelector('.end small').textContent = `${num(d.exact + d.size_only + d.to_check)} saved`
+  }
+
+  $('ask').hidden = !idle || !can
+  drawPreview(onClear && !picking && idle && can, n, s)
+  put('confirm', `Move ${few(n, 'item')} to trash`)
+  $('clearSpace').hidden = $('clearKept').hidden = !can
+  put('clearSpace', (s.trial && can ? `The first time, at most ${s.trial_size} small items are moved, so you can check the result in Google Photos. ` : '') + space(c))
+  put('clearKept', (c.kept ? `Staying because they aren't fully proven: ${num(c.kept)}. ` : '') + 'Extra copies and shared items are never deleted.')
+
+  $('failed').hidden = !failed
+  put('failed', `${few(failed, 'item')} failed. Press Download to retry them.`)
+  $('unread').hidden = !s.unreadable
+  put('unread', `${num(s.unreadable || 0)} items couldn't be read, so they aren't in this list.`)
+  $('look').hidden = !failed && !s.unreadable && !(s.problems || []).length
+  const list = s.problems || []
+  $('issues').hidden = !list.length
+  put('issueCount', `Show the list (${list.length === 300 ? 'first 300' : list.length})`)
+  const key = JSON.stringify(list), tb = document.querySelector('#issues tbody')
+  if (tb.dataset.key !== key) {
+    tb.dataset.key = key
+    tb.replaceChildren(...list.map(p => {
+      const tr = document.createElement('tr')
+      let path = ''
+      try { path = JSON.parse(p.files)[0]?.[0] } catch {}
+      for (const t of [path || p.name, (p.status === 'failed' ? 'Failed: ' : p.status ? 'Saved: ' : '') + p.note]) tr.insertCell().textContent = t
+      return tr
+    }))
+  }
+}
+
+for (const b of document.querySelectorAll('[data-view]')) b.onclick = () => { view = b.dataset.view; changing = false; $('word').value = ''; $('confirm').disabled = true; draw(last) }
+for (const b of document.querySelectorAll('[data-pick]')) b.onclick = () => {
+  chosen.clear()
+  for (const g of b.dataset.pick ? [b.dataset.pick] : Object.keys(KINDS)) chosen.add(g)
+  refresh()
+}
+$('change').onclick = () => { changing = true; draw(last); $('folder').focus() }
+$('keepFolder').onclick = () => { changing = folderTouched = false; draw(last) }
+$('google').onclick = () => act({ do: 'google' })
+$('cookieForm').onsubmit = e => { e.preventDefault(); const cookie = $('cookie').value; $('cookie').value = ''; act({ do: 'signin', cookie }) }
+$('signout').onclick = () => act({ do: 'signout' })
+$('folder').oninput = () => { folderTouched = true }
+$('browse').onclick = async () => { const r = await act({ do: 'browse' }); if (r.folder) { $('folder').value = r.folder; useFolder() } }
+const useFolder = async () => { const r = await act({ do: 'folder', folder: $('folder').value }); if (!r.error) { folderTouched = changing = false; draw(last) } }
+$('folderForm').onsubmit = e => { e.preventDefault(); useFolder() }
+$('scan').onclick = () => act({ do: 'scan' })
+$('pause').onclick = () => act({ do: 'pause' })
+$('check').onclick = () => act({ do: 'check' })
+$('limit').onchange = e => { act({ do: 'limit', limit: +e.target.value }); e.target.blur() }
+$('more').onclick = loadPreview
+$('helperFolder').onclick = () => act({ do: 'helper' })
+$('findUpdate').onclick = () => act({ do: 'find_update' })
+$('updatePage').onclick = () => act({ do: 'update_page' })
+$('update').onclick = async () => { const r = await act({ do: 'update' }); updating = !r.error }
+$('show').onclick = () => act({ do: 'show' })
+$('word').oninput = () => { $('confirm').disabled = $('word').value !== 'DELETE' }
+const reset = () => { $('word').value = ''; $('confirm').disabled = true }
+$('cancel').onclick = () => { reset(); view = 'backup'; draw(last) }
+$('askForm').onsubmit = e => { e.preventDefault(); if ($('word').value === 'DELETE') { reset(); act({ do: 'clear', confirm: 'DELETE' }) } }
+$('download').onclick = () => {
+  const short = last.free != null && last.need_bytes + last.reserve > last.free
+  if (short && !confirm(`You need ${size(last.need_bytes)} but only ${size(last.free)} is free. Download what fits?`)) return
+  act({ do: 'download', force: short })
+}
+;(async function loop() { if (!busy) await refresh(); setTimeout(loop, 1000) })()
+</script>
+</html>
