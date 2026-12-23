@@ -14,7 +14,7 @@
 </h3>
 
 <p align="center">
-  Download your Google Photos library to your own drive, see which photos really use your storage, and clear only what's safely saved.
+  Google storage full and Gmail stopped working? Save your photos to your own drive, check every file, then clear them from Google to get your space back.
 </p>
 
 <br>
@@ -22,6 +22,19 @@
 <p align="center">
   <img src="assets/readme/overview.png" alt="Photos Backup saving a library, showing progress, what uses storage and each year" width="100%">
 </p>
+
+## Why I made this
+
+Google Photos, Gmail and Drive all share the same storage. Once it's full, Gmail stops sending and receiving mail.
+
+That happens when the free 15 GB runs out. It also happens when a free or trial Google One plan ends: you may have saved terabytes on a 5 TB plan, and suddenly you're far over the limit. Then you either keep paying or find a safe way to move everything out.
+
+Photos Backup is that way out:
+
+1. **Download** the photos and videos that use your storage.
+2. **Check** that every file on your drive matches Google's original.
+3. **Clear** the saved ones from Google Photos.
+4. **Empty the trash** in Google Photos. Items in the trash still count, so your space comes back only after this, or after 30 days. Mail works again once you're back under your limit.
 
 ## Why Photos Backup
 
