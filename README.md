@@ -109,4 +109,4 @@ With Python installed, run `build.cmd`. The finished app is saved in `dist`. To 
 
 ## License
 
-Photos Backup is free and open source under the [GPL-3.0 license](LICENSE). You can use, change and share it, and anything you release from it must stay open source under the same license. It's built on [gpmc](https://github.com/xob0t/gpmc) by xob0t; see the [third-party notices](THIRD-PARTY-NOTICES.md).
+Photos Backup is free and open source under the [GPL-3.0 license](LICENSE). You can use, change and share it, and anything you release from it must stay open source under the same license. It uses [gpmc](https://github.com/xob0t/gpmc) by xob0t to talk to Google Photos; see the [third-party notices](THIRD-PARTY-NOTICES.md).
