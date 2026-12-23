@@ -74,6 +74,7 @@ class App:
         try:
             saved = json.loads(SETTINGS.read_text("utf-8"))
             self.engine.limit = saved.get("limit", 0) * 2**20
+            self.engine.one_folder = saved.get("one_folder", True)
             self.engine.open_folder(saved["folder"])
         except (OSError, ValueError, KeyError, Halt):
             pass  # first run, or the drive is unplugged: the window asks for a folder
@@ -91,6 +92,9 @@ class App:
                 raise Halt("Unknown speed limit.")
             e.limit = body["limit"] * 2**20
             remember(limit=body["limit"])
+        elif do == "one_folder":
+            e.one_folder = body.get("on") is True
+            remember(one_folder=e.one_folder)
         elif do == "preview":
             return {"items": e.preview(groups, max(0, int(body.get("start", 0)))) if e.db else []}
         elif do == "helper":

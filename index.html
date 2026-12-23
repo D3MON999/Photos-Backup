@@ -202,6 +202,7 @@ form label:not(.cell) { display: block; margin: 0 16px 8px; color: var(--dim); f
       <h2>Your library</h2>
       <div class="seg" id="picks"><button data-i="cloud" data-pick="quota">Only what uses my storage</button><button data-i="grid" data-pick="">Everything</button></div>
       <ul id="groups" class="card" aria-label="Choose what to save"></ul>
+      <div id="together" class="card" style="margin-top: 10px"><label class="cell" data-i="folder"><span>Save into one folder<small>Handy if you'll upload them again from a phone with unlimited storage: you pick one folder, not one for every month. Applies to new downloads.</small></span><input type="checkbox" role="switch" class="switch" id="oneFolder"></label></div>
       <p id="scanned" class="foot"></p>
       </div><div>
     <h2 id="actionsTitle">Backup</h2>
@@ -387,6 +388,8 @@ function draw(s) {
   put('scanText', s.partial && any ? 'Continue scan' : any ? 'Check for new photos' : 'Scan library')
   $('check').hidden = !idle || !any
   $('show').hidden = !any
+  $('together').hidden = !(chosen.size === 1 && chosen.has('quota'))
+  $('oneFolder').checked = !!s.one_folder; $('oneFolder').disabled = !idle
   $('albums').hidden = !s.albums; put('albums', s.albums ? `Your albums are in ${s.albums}` : '')
   if (document.activeElement !== $('limit')) $('limit').value = (s.limit || 0) / 2 ** 20
   $('library').hidden = !any
@@ -463,6 +466,7 @@ $('scan').onclick = () => act({ do: 'scan' })
 $('pause').onclick = () => act({ do: 'pause' })
 $('check').onclick = () => act({ do: 'check' })
 $('limit').onchange = e => { act({ do: 'limit', limit: +e.target.value }); e.target.blur() }
+$('oneFolder').onchange = e => act({ do: 'one_folder', on: e.target.checked })
 $('more').onclick = loadPreview
 $('helperFolder').onclick = () => act({ do: 'helper' })
 $('findUpdate').onclick = () => act({ do: 'find_update' })

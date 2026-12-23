@@ -27,7 +27,7 @@
 
 - **Knows what uses your storage.** It reads Google's own storage record for each item, so photos that count toward your plan are kept apart from unlimited ones.
 - **Every file is checked.** Each download is compared with Google's fingerprint (SHA-1) of the original, then read back from your drive once everything is saved.
-- **Original files.** Photos and videos are saved as they were uploaded, sorted into folders by year and month. Live Photo videos and edited versions are saved too.
+- **Original files.** Photos and videos are saved as they were uploaded, sorted into folders by year and month. If you download only what uses your storage, they go into one folder, so they're easy to upload again from a phone with unlimited storage. You can turn that off. Live Photo videos and edited versions are saved too.
 - **Picks up where it stopped.** Pause, close the app or lose your Wi-Fi, and nothing finished is downloaded twice.
 - **Remembers your albums.** `Albums and descriptions.csv` in your backup folder lists the albums and description of each saved photo, and it keeps them after you clear Google Photos.
 - **Stays out of the way.** Set a speed limit so downloads don't slow your games, and get a Windows notification when a long job ends or stops.

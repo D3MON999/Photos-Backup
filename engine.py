@@ -38,6 +38,7 @@ MAIN = ("quota", "unlimited", "unknown")  # shared items are never deleted
 TRIAL = 5  # the first delete only moves this many, until Google confirms it worked
 BATCH = 50
 ALBUMS = "Albums and descriptions.csv"
+ONE_FOLDER = "Uses my storage"
 
 
 class Halt(Exception):
@@ -245,6 +246,7 @@ class Engine:
         self.taking = None  # local time (ms) of the photo being saved, for "Now saving August 2024"
         self.speed_log = collections.deque(maxlen=20)
         self.limit, self.pace, self.free_at = 0, threading.Lock(), 0.0  # bytes a second, 0 = no limit
+        self.one_folder, self.together = True, False  # the setting, and whether this download follows it
         self.ended = lambda phase, seconds, ok, text: None  # the app shows a notification
         self.viewer, self.viewing = None, threading.Lock()
         self.email, self.cred = load_account()
@@ -504,6 +506,7 @@ class Engine:
 
     def download(self, groups, force=False):
         self.message = "Checking files already saved..."
+        self.together = self.one_folder and set(groups) == {"quota"}
         if not self.folder.is_dir():
             raise Halt("The backup folder isn't available. Is the drive connected?")
         self.meta("verified", "")
@@ -651,7 +654,7 @@ class Engine:
             files = []
             for suffix, part, digest, size in best["parts"]:
                 final = f"{name.stem}{suffix}" + ("" if suffix.endswith(".mp4") else name.suffix)
-                files.append([place(part, self.folder, f"{month_folder(row)}/{final}", digest, row["taken"]), digest, size])
+                files.append([place(part, self.folder, f"{ONE_FOLDER if self.together else month_folder(row)}/{final}", digest, row["taken"]), digest, size])
             why = {"exact": "", "check": "size and hash both differ from Google's record",
                    "size": "Google kept only a compressed copy" if row["saver"] else "hash differs from Google's record"}[best["status"]]
             self.finish(keys, best["status"], "; ".join(filter(None, [why, best.get("note")])), files)
@@ -811,7 +814,7 @@ class Engine:
             (t0, b0), (t1, b1) = self.speed_log[0], self.speed_log[-1]
             speed = (b1 - b0) / (t1 - t0)
         out = {"email": self.email, "folder": str(self.folder or ""), "phase": self.phase, "message": self.message,
-               "error": self.error, "done": self.done, "total": self.total, "speed": speed, "limit": self.limit, "taking": self.taking,
+               "error": self.error, "done": self.done, "total": self.total, "speed": speed, "limit": self.limit, "one_folder": self.one_folder, "taking": self.taking,
                "stopping": self.stop.is_set() and self.phase != "idle"}
         if self.db:
             files, size = self.need(groups)

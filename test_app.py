@@ -328,7 +328,14 @@ def test_storage_only(tmp):
     assert (groups["quota"]["items"], groups["quota"]["bytes"], groups["unlimited"]["items"]) == (2, 9, 2), groups
     assert e.needed(["quota"]) == (2, 9)
     run(e, "downloading", e.download, ["quota"])
-    assert sorted(p.name for p in tmp.glob("2025/01/*")) == ["album.jpg", "paid.jpg"]
+    saved = lambda folder: sorted(p.name for p in tmp.glob(folder + "/*"))
+    assert saved(engine.ONE_FOLDER) == ["album.jpg", "paid.jpg"] and not (tmp / "2025").exists()
+    g.new = [g.add("later", "paid.jpg", b"same name, other photo", rec=paid, taken=JAN + 90 * 86400_000)]
+    run(e, "scanning", e.scan)
+    run(e, "downloading", e.download, ["quota"])
+    assert saved(engine.ONE_FOLDER) == ["album.jpg", "paid (1).jpg", "paid.jpg"], "nothing is replaced"
+    e.write("UPDATE items SET trashed=1 WHERE key='later'")
+    g.new, _ = [], g.items.pop("later")
     assert one(e, "freecopy")["status"] == "exact" and one(e, "free")["status"] == ""
     run(e, "deleting", e.clear, ["quota"])
     sha = lambda b: base64.urlsafe_b64encode(hashlib.sha1(b).digest()).decode().rstrip("=")
@@ -399,9 +406,17 @@ def test_extras(tmp):
     want = [["File", "Albums", "Description"], ["2025/01/0.jpg", "'=Goa; 2025", 'Gran, "90"']]
     assert table() == want, table()
 
+    g.new = [g.add("p", "p.jpg", b"paid", rec=(1, 4, 2)), g.add("p2", "p2.jpg", b"paid 2", rec=(1, 6, 2))]
+    run(e, "scanning", e.scan)
+    g.new = []
+    e.one_folder = False
+    run(e, "downloading", e.download, ["quota"])
+    assert (tmp / "2025/01/p.jpg").exists() and not (tmp / engine.ONE_FOLDER).exists(), "off: folders by month"
+    ends[1:] = [ends[1]]
+
     # the preview is exactly what goes
     shown = [p["key"] for p in e.preview(["unlimited"], 0)]
-    assert shown == ["k0", "k1", "k2", "k3", "k4"] and e.preview(["unlimited"], 5) == [] and e.preview(["quota"], 0) == []
+    assert shown == ["k0", "k1", "k2", "k3", "k4"] and e.preview(["unlimited"], 5) == [] and len(e.preview(["quota"], 0)) == 2
     assert e.thumbnail("k0") == b"picture of k0" and e.thumbnail("someone else's") == b""
     run(e, "deleting", e.clear, ["unlimited"])
     assert set(g.binned) == {g.items[k][0]["2"]["21"]["1"] for k in shown}
@@ -437,6 +452,9 @@ def test_helper(tmp):
     assert app.HELPER == "chrome-extension://" + "".join(chr(97 + int(c, 16)) for c in digest)
     assert f"127.0.0.1:{app.HELPER_PORT}/" in (ext / "popup.js").read_text("utf-8")
 
+    assert app.App(engine.Engine(FakeGoogle())).engine.one_folder, "on unless turned off"
+    a.act({"do": "one_folder", "on": False})
+    assert not e.one_folder and not app.App(engine.Engine(FakeGoogle())).engine.one_folder
     a.act({"do": "limit", "limit": 5})
     app.remember(folder="Z:/gone")
     assert e.limit == 5 * 2**20 and app.App(engine.Engine(FakeGoogle())).engine.limit == 5 * 2**20, "the limit is remembered"
