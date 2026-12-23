@@ -236,7 +236,7 @@ const KINDS = {
   shared: ['Shared with you', 'From a partner or shared album', 'people'],
   unknown: ['Unclear', "Google's storage record is missing or contradictory", 'help'],
 }
-const chosen = new Set(Object.keys(KINDS))
+const chosen = new Set(['quota'])
 let note = '', last = {}, folderTouched = false, busy = false, view = 'backup', changing = false, seenVersion = '', updating = false, previewKey = ''
 
 const num = n => n.toLocaleString(), few = (n, word) => `${num(n)} ${word}${n === 1 ? '' : 's'}`
